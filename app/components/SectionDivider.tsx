@@ -2,17 +2,23 @@
 
 import { useEffect, useRef, useState } from "react";
 
-export default function SectionDivider({ sectionRef }: { sectionRef: React.RefObject<HTMLElement | null> }) {
+export default function SectionDivider({
+  sectionRef,
+}: {
+  sectionRef: React.RefObject<HTMLElement | null>;
+}) {
   const [progress, setProgress] = useState(0);
   const rafRef = useRef<number>(0);
   const currentProgressRef = useRef(0);
   const targetProgressRef = useRef(0);
 
   useEffect(() => {
-    const prefersReduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const prefersReduced = window.matchMedia(
+      "(prefers-reduced-motion: reduce)"
+    ).matches;
     if (prefersReduced) {
-      setProgress(100);
-      return;
+      rafRef.current = requestAnimationFrame(() => setProgress(100));
+      return () => cancelAnimationFrame(rafRef.current);
     }
 
     const calculateProgress = () => {
@@ -22,8 +28,6 @@ export default function SectionDivider({ sectionRef }: { sectionRef: React.RefOb
       const rect = el.getBoundingClientRect();
       const viewportHeight = window.innerHeight;
 
-      // Start when the section's top is near 85% of viewport height (just as it comes into view)
-      // Reach 100% when the section header scrolls to near top (around 20% of viewport)
       const startTrigger = viewportHeight * 0.85;
       const endTrigger = viewportHeight * 0.2;
 
@@ -37,7 +41,6 @@ export default function SectionDivider({ sectionRef }: { sectionRef: React.RefOb
     };
 
     const updateLoop = () => {
-      // Smooth interpolation for fluid spring-like dot glide
       const diff = targetProgressRef.current - currentProgressRef.current;
       currentProgressRef.current += diff * 0.15;
 
@@ -66,13 +69,11 @@ export default function SectionDivider({ sectionRef }: { sectionRef: React.RefOb
 
   return (
     <div
-      className="absolute inset-x-0 top-0 h-4 -translate-y-1/2 pointer-events-none overflow-hidden"
+      className="absolute inset-x-0 top-0 h-5 -translate-y-1/2 pointer-events-none overflow-hidden"
       aria-hidden="true"
     >
-      {/* Background track line */}
       <div className="absolute top-1/2 left-0 right-0 h-[1px] -translate-y-1/2 bg-line" />
 
-      {/* Active gold/amber loading progress line */}
       <div
         className="absolute top-1/2 left-0 h-[1.5px] -translate-y-1/2 bg-gradient-to-r from-amber/20 via-amber/80 to-amber transition-none"
         style={{
@@ -81,16 +82,15 @@ export default function SectionDivider({ sectionRef }: { sectionRef: React.RefOb
         }}
       />
 
-      {/* Dynamic traveling gold dot (clean, non-blinking) */}
       <div
         className="absolute top-1/2 -translate-y-1/2 -translate-x-1/2 transition-none"
         style={{
-          left: `${Math.max(1, Math.min(99, progress))}%`,
+          left: `${Math.max(0.5, Math.min(99.5, progress))}%`,
         }}
       >
-        <span className="relative flex h-3 w-3 items-center justify-center">
+        <span className="relative flex h-4 w-2 items-center justify-center">
           <span
-            className="h-2 w-2 rounded-full bg-amber ring-2 ring-base"
+            className="h-3.5 w-[2.5px] bg-amber"
             style={{
               boxShadow: "0 0 8px var(--amber), 0 0 3px var(--amber)",
             }}

@@ -1,7 +1,8 @@
 "use client";
 
 import { useEffect, useRef } from "react";
-import { useReactiveColor, type ShowcaseSlide } from "../context/ReactiveColorContext";
+import Link from "next/link";
+import { useReactiveColor } from "../context/ReactiveColorContext";
 
 export default function HeroShowcase() {
   const {
@@ -35,7 +36,6 @@ export default function HeroShowcase() {
     let height = 0;
     const dpr = Math.min(window.devicePixelRatio || 1, 2);
 
-    // Global cursor tracking across window for subtle 3D flex
     let targetTiltX = 0;
     let targetTiltY = 0;
     let tiltX = 0;
@@ -65,9 +65,9 @@ export default function HeroShowcase() {
     const frame = (t: number) => {
       ctx.clearRect(0, 0, width, height);
 
-      const isLight = document.documentElement.getAttribute("data-theme") === "light";
+      const isLight =
+        document.documentElement.getAttribute("data-theme") === "light";
 
-      // Smooth 3D tilt spring
       tiltX += (targetTiltX - tiltX) * 0.05;
       tiltY += (targetTiltY - tiltY) * 0.05;
 
@@ -76,7 +76,6 @@ export default function HeroShowcase() {
       const curTiltX = tiltX + breathing;
       const curTiltY = tiltY;
 
-      // Crisp gold palette (dominant)
       const dark = isLight ? [160, 138, 118] : [64, 43, 28];
       const lit = isLight ? [184, 115, 20] : [214, 149, 78];
 
@@ -107,14 +106,12 @@ export default function HeroShowcase() {
           const nx = c / (cols - 1) - 0.5;
           const ny = r / (rows - 1) - 0.5;
 
-          // Calm wave undulation
           const zv =
             amp *
             (Math.sin(nx * Math.PI * 2 + slow * 0.35) *
               Math.cos(ny * Math.PI * 2 - slow * 0.28) +
               0.5 * Math.sin((nx + ny) * Math.PI * 3 + slow * 0.5));
 
-          // 3D rotation: Yaw around Y, Pitch around X
           const x1 = nx * cosY + (zv / w) * sinY;
           const z1 = -nx * sinY + (zv / w) * cosY;
           const y1 = ny * cosX - z1 * sinX;
@@ -129,20 +126,43 @@ export default function HeroShowcase() {
         }
       }
 
-      // Draw clean, crisp 1px wireframe lines
       ctx.lineWidth = 1;
       for (let r = 0; r < rows; r++) {
         for (let c = 0; c < cols; c++) {
           if (c < cols - 1) {
-            drawEdge(ctx, px[r][c], py[r][c], light[r][c], px[r][c + 1], py[r][c + 1], light[r][c + 1]);
+            drawEdge(
+              ctx,
+              px[r][c],
+              py[r][c],
+              light[r][c],
+              px[r][c + 1],
+              py[r][c + 1],
+              light[r][c + 1]
+            );
           }
           if (r < rows - 1) {
-            drawEdge(ctx, px[r][c], py[r][c], light[r][c], px[r + 1][c], py[r + 1][c], light[r + 1][c]);
+            drawEdge(
+              ctx,
+              px[r][c],
+              py[r][c],
+              light[r][c],
+              px[r + 1][c],
+              py[r + 1][c],
+              light[r + 1][c]
+            );
           }
         }
       }
 
-      function drawEdge(c2d: CanvasRenderingContext2D, x1: number, y1: number, l1: number, x2: number, y2: number, l2: number) {
+      function drawEdge(
+        c2d: CanvasRenderingContext2D,
+        x1: number,
+        y1: number,
+        l1: number,
+        x2: number,
+        y2: number,
+        l2: number
+      ) {
         const lm = (l1 + l2) / 2;
         const red = Math.round(dark[0] + (lit[0] - dark[0]) * lm);
         const green = Math.round(dark[1] + (lit[1] - dark[1]) * lm);
@@ -183,17 +203,17 @@ export default function HeroShowcase() {
       onMouseLeave={() => setIsPaused(false)}
       className="relative flex h-[480px] w-full items-center justify-center sm:h-[520px] lg:h-[560px]"
     >
-      {/* LAYER 0: Reactive Ambient Background Aura (color dictated by the current slide/picture) */}
+      {/* LAYER 0: Reactive Ambient Background Aura */}
       <div
         aria-hidden="true"
         className="pointer-events-none absolute -inset-6 z-0 transition-all duration-1000 ease-out sm:-inset-10"
         style={{
-          background: `radial-gradient(circle at 60% 45%, rgba(${r}, ${g}, ${b}, 0.22), transparent 68%)`,
+          background: `radial-gradient(circle at 60% 45%, rgba(${r}, ${g}, ${b}, 0.24), transparent 68%)`,
           filter: "blur(60px)",
         }}
       />
 
-      {/* LAYER 1: Frameless 3D Reactive Mesh (fades out at edges into the background) */}
+      {/* LAYER 1: Frameless 3D Reactive Mesh */}
       <div
         aria-hidden="true"
         className="pointer-events-none absolute inset-0 z-10 overflow-hidden"
@@ -217,8 +237,8 @@ export default function HeroShowcase() {
             "radial-gradient(ellipse 98% 95% at 50% 50%, black 72%, transparent 100%)",
         }}
       >
-        <div className="relative overflow-hidden rounded-xl bg-surface/80 p-5 shadow-2xl backdrop-blur-md sm:p-7 transition-colors duration-500">
-          {/* Subtle top ambient accent bar matching active slide color */}
+        <div className="relative overflow-hidden bg-surface/80 p-5 shadow-2xl backdrop-blur-md sm:p-7 transition-colors duration-500">
+          {/* Top ambient accent bar */}
           <div
             aria-hidden="true"
             className="absolute inset-x-0 top-0 h-[1.5px] transition-colors duration-700"
@@ -242,18 +262,17 @@ export default function HeroShowcase() {
             </div>
           </div>
 
-          {/* Slide Visual Mockup Preview */}
-          <div className="relative mb-5 h-44 w-full overflow-hidden rounded-lg bg-base/80 sm:h-52">
-            {activeSlide.image ? (
-              // eslint-disable-next-line @next/next/no-img-element
-              <img
-                src={activeSlide.image}
-                alt={activeSlide.title}
-                className="h-full w-full object-cover transition-transform duration-700"
-              />
-            ) : (
-              <SlideMockupGraphic slide={activeSlide} />
-            )}
+          {/* Slide Visual Screenshot Preview */}
+          <Link
+            href={`/projects/${activeSlide.slug}`}
+            className="group/img relative mb-5 block h-44 w-full overflow-hidden bg-base/80 sm:h-52"
+          >
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img
+              src={activeSlide.image}
+              alt={activeSlide.title}
+              className="h-full w-full object-cover object-top transition-transform duration-700 group-hover/img:scale-[1.03]"
+            />
 
             {/* Soft inner vignette */}
             <div
@@ -261,24 +280,46 @@ export default function HeroShowcase() {
               className="pointer-events-none absolute inset-0 bg-gradient-to-t from-surface/90 via-transparent to-transparent"
             />
 
-            {/* Highlight badge floating inside mockup */}
-            <div className="absolute bottom-3 left-3 flex items-center gap-2 rounded-md bg-surface/90 px-2.5 py-1 backdrop-blur font-mono text-[11px] text-text border border-line/60">
+            {/* Highlight badge with crisp `|` bar (no circle dot) */}
+            <div className="absolute bottom-3 left-3 flex items-center gap-2 bg-surface/90 px-2.5 py-1 backdrop-blur font-mono text-[11px] text-text border border-line/60">
               <span
-                className="inline-block h-1.5 w-1.5 rounded-full"
+                className="inline-block h-3 w-[2px]"
                 style={{
                   backgroundColor: activeSlide.themeColor.hex,
                   boxShadow: `0 0 6px ${activeSlide.themeColor.hex}`,
                 }}
+                aria-hidden="true"
               />
               <span>{activeSlide.highlight}</span>
             </div>
-          </div>
+
+            {activeSlide.liveUrl && (
+              <span className="absolute top-3 right-3 border border-line/70 bg-base/85 px-2 py-0.5 font-mono text-[9px] uppercase tracking-widest text-amber backdrop-blur">
+                LIVE ↗
+              </span>
+            )}
+          </Link>
 
           {/* Slide Info */}
           <div className="mb-4">
-            <h3 className="font-display text-xl font-bold tracking-tight text-text sm:text-2xl">
-              {activeSlide.title}
-            </h3>
+            <div className="flex items-baseline justify-between gap-2">
+              <Link
+                href={`/projects/${activeSlide.slug}`}
+                className="font-display text-xl font-bold tracking-tight text-text hover:text-amber transition-colors sm:text-2xl"
+              >
+                {activeSlide.title}
+              </Link>
+              {activeSlide.liveUrl && (
+                <a
+                  href={activeSlide.liveUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="shrink-0 font-mono text-[10px] uppercase tracking-wider text-amber hover:underline"
+                >
+                  Open Live ↗
+                </a>
+              )}
+            </div>
             <p className="mt-2 text-xs leading-relaxed text-muted line-clamp-2 sm:text-sm">
               {activeSlide.description}
             </p>
@@ -289,22 +330,21 @@ export default function HeroShowcase() {
             {activeSlide.stack.map((tag) => (
               <span
                 key={tag}
-                className="rounded-none border border-line bg-surface/70 px-2 py-0.5 font-mono text-[10px] tracking-wider text-muted transition-colors hover:text-text"
+                className="border border-line bg-surface/70 px-2 py-0.5 font-mono text-[10px] tracking-wider text-muted transition-colors hover:text-text"
               >
                 {tag}
               </span>
             ))}
           </div>
 
-          {/* Gallery Navigation Controls: Prev/Next & Slide Indicator Bars */}
+          {/* Gallery Navigation Controls: Sharp `|` / segment indicators (zero circle dots) */}
           <div className="flex items-center justify-between border-t border-line/60 pt-4">
-            {/* Pill progress bars */}
             <div className="flex items-center gap-1.5">
               {slides.map((s, idx) => (
                 <button
                   key={s.id}
                   onClick={() => setActiveIdx(idx)}
-                  className="group relative h-1.5 cursor-pointer rounded-full transition-all duration-300"
+                  className="group relative h-[3px] cursor-pointer transition-all duration-300"
                   style={{
                     width: idx === activeIdx ? "28px" : "10px",
                     backgroundColor:
@@ -317,7 +357,6 @@ export default function HeroShowcase() {
               ))}
             </div>
 
-            {/* Chevron buttons */}
             <div className="flex items-center gap-2">
               <button
                 type="button"
@@ -353,105 +392,6 @@ export default function HeroShowcase() {
               </button>
             </div>
           </div>
-        </div>
-      </div>
-    </div>
-  );
-}
-
-// Tailored, high-fidelity UI mockup graphics for each slide
-function SlideMockupGraphic({ slide }: { slide: ShowcaseSlide }) {
-  const { hex } = slide.themeColor;
-
-  if (slide.id === "edtech-rag") {
-    return (
-      <div className="relative h-full w-full p-4 font-mono text-[11px] select-none">
-        <div className="mb-2 flex items-center justify-between border-b border-line/60 pb-2 text-muted">
-          <span className="flex items-center gap-1.5">
-            <span className="h-1.5 w-1.5 rounded-full" style={{ backgroundColor: hex }} />
-            <span>edtech-rag-pipeline // query</span>
-          </span>
-          <span className="text-[10px] text-muted/70">latency: 48ms</span>
-        </div>
-        <div className="space-y-2">
-          <div className="rounded bg-surface/60 p-2 text-text">
-            <span className="text-[#9d7eff]">&gt; Query:</span> &quot;How do I structure
-            formative assessments for grade 7 biology?&quot;
-          </div>
-          <div className="rounded bg-surface/40 p-2 text-muted/90 text-[10px] leading-relaxed">
-            <span className="text-[#2ee6c8]">&lt; RAG:</span> Retrieved 3 Ministry
-            curriculum units. Synthesizing diagnostic rubrics...
-          </div>
-        </div>
-      </div>
-    );
-  }
-
-  if (slide.id === "curriculum-modules") {
-    return (
-      <div className="relative h-full w-full p-4 font-mono text-[11px] select-none">
-        <div className="mb-3 flex items-center justify-between border-b border-line/60 pb-2 text-muted">
-          <span>curriculum-authoring // v2.4</span>
-          <span className="text-amber">60 modules</span>
-        </div>
-        <div className="grid grid-cols-3 gap-2">
-          {[
-            { label: "Unit 01", state: "Shipped", val: "100%" },
-            { label: "Unit 02", state: "Active", val: "88%" },
-            { label: "Unit 03", state: "Review", val: "64%" },
-          ].map((m) => (
-            <div key={m.label} className="border border-line/60 bg-surface/50 p-2">
-              <div className="text-[10px] text-muted">{m.label}</div>
-              <div className="font-semibold text-text">{m.val}</div>
-              <div className="mt-1 text-[9px] text-amber">{m.state}</div>
-            </div>
-          ))}
-        </div>
-      </div>
-    );
-  }
-
-  if (slide.id === "telegram-bots") {
-    return (
-      <div className="relative h-full w-full p-4 font-mono text-[11px] select-none">
-        <div className="mb-2 flex items-center justify-between border-b border-line/60 pb-2 text-muted">
-          <span className="flex items-center gap-1.5">
-            <span className="h-1.5 w-1.5 rounded-full" style={{ backgroundColor: hex }} />
-            <span>telegram-bot-gateway</span>
-          </span>
-          <span className="text-[#2ee6c8]">4,000+ active</span>
-        </div>
-        <div className="space-y-2">
-          <div className="flex justify-end">
-            <div className="rounded bg-[#2ee6c8]/15 px-2.5 py-1.5 text-text">
-              /guidance latest_directives
-            </div>
-          </div>
-          <div className="flex justify-start">
-            <div className="rounded bg-surface/60 px-2.5 py-1.5 text-muted text-[10px]">
-              Found: Directive #2026/04 issued to 4,000 school leaders.
-            </div>
-          </div>
-        </div>
-      </div>
-    );
-  }
-
-  // NARD Candles
-  return (
-    <div className="relative h-full w-full p-4 font-mono text-[11px] select-none">
-      <div className="mb-3 flex items-center justify-between border-b border-line/60 pb-2 text-muted">
-        <span>nard-store // checkout</span>
-        <span className="text-[#f08a70]">Chapa Pay</span>
-      </div>
-      <div className="flex items-center justify-between border border-line/60 bg-surface/50 p-2.5">
-        <div>
-          <div className="font-display font-semibold text-text">Santal &amp; Amber Noir</div>
-          <div className="text-[10px] text-muted">Hand-poured 220g • Soy Wax</div>
-        </div>
-        <div className="text-right">
-          <div className="font-semibold text-[#f08a70]">1,450 ETB</div>
-          <div className="text-[9px] text-muted">In stock</div>
         </div>
       </div>
     </div>

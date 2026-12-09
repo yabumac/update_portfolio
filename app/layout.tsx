@@ -1,6 +1,11 @@
 import type { Metadata } from "next";
 import { Space_Grotesk, Public_Sans, JetBrains_Mono } from "next/font/google";
 import "./globals.css";
+import { ReactiveColorProvider } from "./context/ReactiveColorContext";
+import { BookCallProvider } from "./context/BookCallContext";
+import HeroBottomBar from "./components/HeroBottomBar";
+import BottomLeftAura from "./components/BottomLeftAura";
+import BookCallModal from "./components/BookCallModal";
 
 const display = Space_Grotesk({
   variable: "--font-display",
@@ -52,7 +57,16 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <script dangerouslySetInnerHTML={{ __html: themeScript }} />
       </head>
       <body className="min-h-full flex flex-col bg-base text-text">
-        {children}
+        <ReactiveColorProvider>
+          <BookCallProvider>
+            <HeroBottomBar />
+            <div className="relative flex-1 flex flex-col">
+              {children}
+            </div>
+            <BottomLeftAura />
+            <BookCallModal />
+          </BookCallProvider>
+        </ReactiveColorProvider>
       </body>
     </html>
   );

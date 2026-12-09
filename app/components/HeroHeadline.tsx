@@ -3,7 +3,6 @@
 import { useEffect, useRef, useState } from "react";
 import { useReactiveColor } from "../context/ReactiveColorContext";
 
-// Concise, high-impact 3-line punchlines that fit the design with zero overflow
 const HEADLINES = [
   {
     lines: ["4,000+ leaders", "use what I", "built."],
@@ -19,7 +18,6 @@ const HEADLINES = [
   },
 ];
 
-// Tactical Call of Duty / Black Ops military cipher characters
 const COD_CIPHERS = "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789#%&<>/_[]$";
 
 export default function HeroHeadline() {
@@ -31,27 +29,38 @@ export default function HeroHeadline() {
   const [activeCursorPos, setActiveCursorPos] = useState<{ line: number; col: number } | null>(null);
   const [isGlitching, setIsGlitching] = useState(false);
   const animRef = useRef<number>(0);
+  const hasMountedRef = useRef(false);
 
   useEffect(() => {
     const prefersReduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    if (prefersReduced) {
-      setDisplayedLines(targetHeadline.lines);
-      return;
+    const lines = targetHeadline.lines;
+
+    // On initial mount, show the first headline immediately with zero blank flash
+    if (!hasMountedRef.current) {
+      hasMountedRef.current = true;
+      animRef.current = requestAnimationFrame(() => {
+        setDisplayedLines(lines);
+        setActiveCursorPos(null);
+      });
+      return () => cancelAnimationFrame(animRef.current);
     }
 
-    const lines = targetHeadline.lines;
-    const totalChars = lines.reduce((acc, l) => acc + l.length, 0);
+    if (prefersReduced) {
+      animRef.current = requestAnimationFrame(() => {
+        setDisplayedLines(lines);
+        setActiveCursorPos(null);
+      });
+      return () => cancelAnimationFrame(animRef.current);
+    }
 
-    // Call of Duty terminal typewriter cipher cadence:
-    // Snappy, rhythmic, left-to-right decipher
+    const totalChars = lines.reduce((acc, l) => acc + l.length, 0);
     const startTime = performance.now();
-    const duration = 1050; // Total sequence duration in ms
+    const duration = 950;
+    let glitchTimer: ReturnType<typeof setTimeout> | null = null;
 
     const frame = (now: number) => {
       const elapsed = now - startTime;
       const progress = Math.min(1, elapsed / duration);
-
-      // Map progress to total characters across lines sequentially (Left to Right)
       const currentGlobalChar = Math.floor(progress * (totalChars + 2));
 
       let charCounter = 0;
@@ -70,20 +79,14 @@ export default function HeroHeadline() {
             continue;
           }
 
-          // Case 1: Already decoded and locked
           if (globalIdx < currentGlobalChar) {
             result += targetChar;
-          }
-          // Case 2: Under the active decipher playhead (tactical COD scramble)
-          else if (globalIdx === currentGlobalChar || globalIdx === currentGlobalChar + 1) {
+          } else if (globalIdx === currentGlobalChar || globalIdx === currentGlobalChar + 1) {
             activeLine = lineIdx;
             activeCol = c;
-            // Rapid cipher tick
             const randCipher = COD_CIPHERS[Math.floor((now / 35 + globalIdx * 7) % COD_CIPHERS.length)];
             result += randCipher;
-          }
-          // Case 3: Ahead of the playhead (not yet reached)
-          else {
+          } else {
             result += "";
           }
         }
@@ -98,14 +101,12 @@ export default function HeroHeadline() {
       if (progress < 1) {
         animRef.current = requestAnimationFrame(frame);
       } else {
-        // Finalize: lock full text, trigger brief COD chromatic snap
         setDisplayedLines(lines);
         setActiveCursorPos(null);
         setIsGlitching(true);
-        const timer = setTimeout(() => {
+        glitchTimer = setTimeout(() => {
           setIsGlitching(false);
         }, 280);
-        return () => clearTimeout(timer);
       }
     };
 
@@ -113,26 +114,24 @@ export default function HeroHeadline() {
 
     return () => {
       cancelAnimationFrame(animRef.current);
+      if (glitchTimer) clearTimeout(glitchTimer);
     };
   }, [activeIdx, targetHeadline]);
 
-  // First letter of Line 1 for dreamy flowing gradient
   const line0 = displayedLines[0] || "";
   const firstChar = line0.charAt(0);
   const restOfLine0 = line0.slice(1);
 
-  // Secondary soft accent for the dreamy gradient flow
   const secondaryColor =
     activeIdx === 0
-      ? "#f2a93b" // Violet blends into warm gold
+      ? "#f2a93b"
       : activeIdx === 1
-      ? "#ff8a50" // Gold blends into warm sunset peach
+      ? "#ff8a50"
       : activeIdx === 2
-      ? "#7a5cff" // Cyan blends into royal violet
-      : "#f2a93b"; // Terracotta blends into amber gold
+      ? "#7a5cff"
+      : "#f2a93b";
 
   return (
-    // STRICT FIXED HEIGHT: Prevents any vertical movement of elements below it!
     <div className="relative h-[155px] sm:h-[185px] lg:h-[215px] w-full select-none overflow-visible">
       <h1
         className={`font-display text-5xl font-bold leading-[0.95] tracking-tight text-text sm:text-6xl lg:text-7xl h-full flex flex-col justify-between whitespace-nowrap text-left ${
@@ -140,7 +139,6 @@ export default function HeroHeadline() {
         }`}
         aria-label={targetHeadline.lines.join(" ")}
       >
-        {/* Line 1: First letter has the flowy dreamy gradient */}
         <div className="h-[48px] sm:h-[58px] lg:h-[68px] flex items-center text-left">
           {firstChar && (
             <span
@@ -166,7 +164,6 @@ export default function HeroHeadline() {
           )}
         </div>
 
-        {/* Line 2 */}
         <div className="h-[48px] sm:h-[58px] lg:h-[68px] flex items-center text-left">
           <span>{displayedLines[1] || ""}</span>
           {activeCursorPos?.line === 1 && (
@@ -177,7 +174,6 @@ export default function HeroHeadline() {
           )}
         </div>
 
-        {/* Line 3 */}
         <div className="h-[48px] sm:h-[58px] lg:h-[68px] flex items-center text-left">
           <span>{displayedLines[2] || ""}</span>
           {activeCursorPos?.line === 2 && (

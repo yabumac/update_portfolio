@@ -1,17 +1,19 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useState } from "react";
+import Link from "next/link";
 import HeroShowcase from "./HeroShowcase";
 import HeroHeadline from "./HeroHeadline";
 import ThemeToggle from "./ThemeToggle";
-import HeroBottomBar from "./HeroBottomBar";
+import NavSignalIndicator from "./NavSignalIndicator";
 import { useReactiveColor } from "../context/ReactiveColorContext";
+import { useBookCall } from "../context/BookCallContext";
 
 export default function Hero() {
   const { currentColor } = useReactiveColor();
+  const { openBookCall } = useBookCall();
   const { r, g, b } = currentColor;
 
-  const meterRef = useRef<HTMLCanvasElement | null>(null);
   const [scrollY, setScrollY] = useState(0);
 
   useEffect(() => {
@@ -23,93 +25,17 @@ export default function Hero() {
     return () => window.removeEventListener("scroll", handleScroll);
   }, []);
 
-  useEffect(() => {
-    const canvas = meterRef.current;
-    if (!canvas) return;
-    const ctx = canvas.getContext("2d");
-    if (!ctx) return;
-
-    const prefersReduced = window.matchMedia(
-      "(prefers-reduced-motion: reduce)"
-    ).matches;
-
-    let raf = 0;
-
-    const resize = () => {
-      const rect = canvas.getBoundingClientRect();
-      const dpr = window.devicePixelRatio || 1;
-      canvas.width = Math.round(rect.width * dpr);
-      canvas.height = Math.round(rect.height * dpr);
-      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-    };
-    resize();
-    window.addEventListener("resize", resize);
-
-    // Idle level meter waveform
-    const draw = () => {
-      const w = canvas.getBoundingClientRect().width;
-      const h = canvas.getBoundingClientRect().height;
-      ctx.clearRect(0, 0, w, h);
-
-      const isLight = document.documentElement.getAttribute("data-theme") === "light";
-      const baseAmber = isLight ? "#b87314" : "#f2a93b";
-      const baseViolet = isLight ? "#6848d7" : "#7a5cff";
-      const muted = isLight ? "#ddd3c3" : "#2c2936";
-
-      const segments = 96;
-      const segment = w / segments;
-      const mid = h / 2;
-
-      // baseline rail
-      ctx.strokeStyle = muted;
-      ctx.lineWidth = 1;
-      ctx.beginPath();
-      ctx.moveTo(0, mid);
-      ctx.lineTo(w, mid);
-      ctx.stroke();
-
-      // upper + lower level lines
-      const t = performance.now() / 1000;
-      for (let s = 0; s < segments; s++) {
-        const x = s * segment;
-        const idle = prefersReduced
-          ? 0.5
-          : 0.35 + 0.25 * Math.sin(t * 0.8 + s * 0.35);
-
-        const yUp = mid - 10 - idle * (h * 0.3);
-        const color = idle > 0.5 ? baseAmber : baseViolet;
-        ctx.fillStyle = color;
-        ctx.fillRect(x, yUp, segment * 0.85, 1.5);
-
-        const yDn = mid + 10 + idle * (h * 0.3);
-        ctx.fillStyle = color;
-        ctx.fillRect(x, yDn, segment * 0.85, 1.5);
-      }
-      raf = requestAnimationFrame(draw);
-    };
-
-    if (prefersReduced) {
-      draw();
-      cancelAnimationFrame(raf);
-    } else {
-      raf = requestAnimationFrame(draw);
-    }
-
-    return () => {
-      cancelAnimationFrame(raf);
-      window.removeEventListener("resize", resize);
-    };
-  }, []);
-
-  // Wave meter appears as user scrolls down through hero
-  const waveOpacity = Math.min(1, Math.max(0, scrollY / 70));
-  const waveTranslateY = (1 - waveOpacity) * 8;
+  // Keep reference clean even if unused visually
+  void scrollY;
 
   return (
     <header className="relative border-b border-line transition-colors duration-300">
-      <div className="mx-auto max-w-6xl px-6 py-20 sm:px-10 sm:py-28">
-        <nav className="mb-16 flex flex-wrap items-center justify-between gap-4 text-sm">
-          {/* Brand with subtle reactive cloudy aura */}
+      <div className="mx-auto max-w-6xl px-6 py-16 sm:px-10 sm:py-24">
+        <nav
+          aria-label="Hero primary navigation"
+          className="mb-14 flex flex-wrap items-center justify-between gap-4 text-sm sm:mb-16"
+        >
+          {/* Brand with subtle reactive cloudy aura + switching waveform & flowing binary */}
           <div className="relative inline-flex items-center">
             <div
               aria-hidden="true"
@@ -119,35 +45,36 @@ export default function Hero() {
                 filter: "blur(26px)",
               }}
             />
-            <a
-              href="#top"
-              className="relative z-10 font-mono text-xs tracking-tight text-muted hover:text-amber transition-colors"
+            <Link
+              href="/"
+              className="relative z-10 inline-flex items-center gap-2.5 font-mono text-xs tracking-tight text-muted hover:text-amber transition-colors"
             >
-              yabsera _ control room v1.0
-            </a>
+              <NavSignalIndicator />
+              <span>yabsera _ control room</span>
+            </Link>
           </div>
 
           <div className="flex items-center gap-4 sm:gap-7">
             <ul className="flex items-center gap-4 font-mono text-xs text-muted sm:gap-6">
               <li>
-                <a href="#systems" className="hover:text-text transition-colors">
+                <Link href="/systems" className="hover:text-text transition-colors">
                   systems
-                </a>
+                </Link>
               </li>
               <li>
-                <a href="#experience" className="hover:text-text transition-colors">
+                <Link href="/experience" className="hover:text-text transition-colors">
                   experience
-                </a>
+                </Link>
               </li>
               <li>
-                <a href="#skills" className="hover:text-text transition-colors">
+                <Link href="/skills" className="hover:text-text transition-colors">
                   skills
-                </a>
+                </Link>
               </li>
               <li>
-                <a href="#contact" className="hover:text-amber transition-colors">
+                <Link href="/contact" className="hover:text-amber transition-colors">
                   contact
-                </a>
+                </Link>
               </li>
             </ul>
             <ThemeToggle />
@@ -172,9 +99,17 @@ export default function Hero() {
               >
                 See what I&apos;ve built
               </a>
-              <span className="font-mono text-xs text-muted">
-                Addis Ababa / remote
-              </span>
+              <button
+                type="button"
+                onClick={() => openBookCall("EdTech / AI System")}
+                className="inline-flex cursor-pointer items-center gap-2.5 border border-line bg-surface/80 px-5 py-3 font-mono text-xs uppercase tracking-wider text-text transition-colors hover:border-amber hover:text-amber"
+              >
+                <span
+                  className="inline-block h-3.5 w-[2px] bg-amber"
+                  aria-hidden="true"
+                />
+                <span>Book a call</span>
+              </button>
             </div>
           </div>
 
@@ -182,27 +117,7 @@ export default function Hero() {
             <HeroShowcase />
           </div>
         </div>
-
-        {/* Waveform idle meter: appears smoothly as the user scrolls */}
-        <div
-          className="mt-16 h-16 transition-all duration-300 ease-out"
-          style={{
-            opacity: waveOpacity,
-            transform: `translateY(${waveTranslateY}px)`,
-            pointerEvents: waveOpacity > 0.2 ? "auto" : "none",
-          }}
-          aria-hidden="true"
-        >
-          <canvas
-            ref={meterRef}
-            className="h-16 w-full"
-            aria-label="Idle level meter"
-          />
-        </div>
       </div>
-
-      {/* Floating Bottom Flare that flies up on scroll, collides into top bar, and sticks as minimal top nav */}
-      <HeroBottomBar scrollY={scrollY} />
     </header>
   );
 }

@@ -1,57 +1,72 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useSyncExternalStore } from "react";
+
+function applyThemeToDom(t: "dark" | "light") {
+  const root = document.documentElement;
+  root.setAttribute("data-theme", t);
+  if (t === "light") {
+    root.classList.add("light");
+  } else {
+    root.classList.remove("light");
+  }
+}
+
+function subscribeTheme(callback: () => void) {
+  window.addEventListener("storage", callback);
+  window.addEventListener("theme-change", callback);
+  return () => {
+    window.removeEventListener("storage", callback);
+    window.removeEventListener("theme-change", callback);
+  };
+}
+
+function getThemeSnapshot(): "dark" | "light" {
+  const attr = document.documentElement.getAttribute("data-theme");
+  if (attr === "light") return "light";
+  const stored = localStorage.getItem("theme");
+  if (stored === "light") return "light";
+  return "dark";
+}
+
+function getServerSnapshot(): "dark" | "light" {
+  return "dark";
+}
 
 export default function ThemeToggle() {
-  const [theme, setTheme] = useState<"dark" | "light">("dark");
-  const [mounted, setMounted] = useState(false);
-
-  useEffect(() => {
-    const stored = localStorage.getItem("theme");
-    const prefersLight = window.matchMedia("(prefers-color-scheme: light)").matches;
-    const initial = stored === "light" || (!stored && prefersLight) ? "light" : "dark";
-    
-    setTheme(initial);
-    applyTheme(initial);
-    setMounted(true);
-  }, []);
-
-  const applyTheme = (t: "dark" | "light") => {
-    const root = document.documentElement;
-    root.setAttribute("data-theme", t);
-    if (t === "light") {
-      root.classList.add("light");
-    } else {
-      root.classList.remove("light");
-    }
-  };
+  const theme = useSyncExternalStore(
+    subscribeTheme,
+    getThemeSnapshot,
+    getServerSnapshot
+  );
 
   const toggleTheme = () => {
     const next = theme === "dark" ? "light" : "dark";
-    setTheme(next);
     localStorage.setItem("theme", next);
-    applyTheme(next);
+    applyThemeToDom(next);
+    window.dispatchEvent(new Event("theme-change"));
   };
 
-  const isLight = mounted ? theme === "light" : false;
+  const isLight = theme === "light";
 
   return (
     <button
       type="button"
       onClick={toggleTheme}
       suppressHydrationWarning
-      className="group relative inline-flex items-center gap-2 border border-line bg-surface/80 px-3 py-1 font-mono text-[11px] uppercase tracking-wider text-muted backdrop-blur transition-all duration-200 hover:border-amber hover:text-text cursor-pointer select-none"
+      className="group relative inline-flex items-center gap-2 border border-line bg-surface/80 px-2.5 py-1 font-mono text-[11px] uppercase tracking-wider text-muted backdrop-blur transition-all duration-200 hover:border-amber hover:text-text cursor-pointer select-none"
       title={`Switch to ${isLight ? "dark" : "light"} mode`}
-      aria-label={`Current theme is ${isLight ? "light" : "dark"}. Click to toggle.`}
+      aria-label={`Current theme is ${theme}. Click to toggle.`}
     >
+      {/* Vertical "|" indicator instead of circle dot */}
       <span
-        className={`inline-block h-1.5 w-1.5 rounded-full transition-all duration-200 ${
+        className={`inline-block h-3 w-[2px] transition-all duration-200 ${
           isLight ? "bg-amber shadow-[0_0_6px_var(--amber)]" : "bg-amber/60"
         }`}
         aria-hidden="true"
       />
-      <span className="flex items-center gap-1.5">
-        <span className="text-[10px] text-muted group-hover:text-amber transition-colors">
+      <span className="flex items-center gap-1">
+        <span className="hidden text-[10px] text-muted group-hover:text-amber transition-colors sm:inline">
           MODE:
         </span>
         <span className="font-semibold text-text">

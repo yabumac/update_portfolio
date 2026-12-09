@@ -1,20 +1,22 @@
 "use client";
 
 import { useEffect, useRef } from "react";
+import Link from "next/link";
 import { experienceMain, experienceBuild, type Experience } from "../data";
 import Section from "./Section";
 
-const laneDot: Record<"a" | "b", string> = {
-  a: "bg-amber",
-  b: "bg-violet",
+const laneBar: Record<"a" | "b", string> = {
+  a: "bg-amber shadow-[0_0_6px_var(--amber)]",
+  b: "bg-violet shadow-[0_0_6px_var(--violet)]",
 };
 
 function Entry({ job, lane }: { job: Experience; lane: "a" | "b" }) {
   return (
     <li data-item data-lane={lane} className="relative pb-12 last:pb-0">
+      {/* Vertical "|" signal marker on timeline rail */}
       <span
         data-dot
-        className={`absolute top-1 -left-[33px] h-2 w-2 rounded-full ${laneDot[lane]}`}
+        className={`absolute top-1 -left-[33px] h-4 w-[2.5px] ${laneBar[lane]}`}
         aria-hidden="true"
       />
       <div className="mb-1 flex flex-wrap items-baseline gap-x-3 gap-y-1">
@@ -23,7 +25,14 @@ function Entry({ job, lane }: { job: Experience; lane: "a" | "b" }) {
         </h3>
         <span className="text-sm text-muted">{job.role}</span>
       </div>
-      <p className="mb-3 font-mono text-xs text-muted">{job.range}</p>
+      <div className="mb-3 flex flex-wrap items-center gap-3 font-mono text-xs text-muted">
+        <span>{job.range}</span>
+        {job.highlightMetric && (
+          <span className="border border-line bg-surface px-2 py-0.5 text-[10px] text-amber">
+            {job.highlightMetric}
+          </span>
+        )}
+      </div>
       <ul className="max-w-xl space-y-1">
         {job.outcomes.map((o) => (
           <li key={o} className="text-sm leading-relaxed text-muted">
@@ -51,9 +60,6 @@ export default function Experience() {
 
     let raf = 0;
 
-    // Text fades in progressively as it scrolls through the viewport, and the
-    // lane dot blinks once when the entry reaches the top. Lane B (violet)
-    // ramps over a longer window, so it trails lane A slightly.
     const update = () => {
       const vh = window.innerHeight;
       for (const el of items) {
@@ -67,7 +73,6 @@ export default function Experience() {
         const dot = el.querySelector<HTMLElement>("[data-dot]");
         if (!dot) continue;
         dot.style.opacity = String(0.2 + 0.8 * progress);
-        // dot progress synced without blink
       }
     };
 
@@ -89,16 +94,24 @@ export default function Experience() {
 
   return (
     <Section id="experience" label="Experience">
-      <p className="mb-12 max-w-xl text-sm leading-relaxed text-muted">
-        One signal, two lanes. Scroll the chain — each stop lights up as it
-        passes.
-      </p>
+      <div className="mb-12 flex flex-wrap items-center justify-between gap-4">
+        <p className="max-w-xl text-sm leading-relaxed text-muted">
+          One signal, two lanes. Scroll the chain — each stop lights up as it
+          passes.
+        </p>
+        <Link
+          href="/experience"
+          className="font-mono text-xs text-amber hover:underline"
+        >
+          Full career dossier →
+        </Link>
+      </div>
 
       <div ref={rootRef} className="grid gap-14 lg:grid-cols-2 lg:gap-12">
         <div>
           <div className="mb-8 flex items-center gap-2 font-mono text-[10px] uppercase tracking-widest text-muted">
             <span
-              className="inline-block h-2 w-2 rounded-full bg-amber"
+              className="inline-block h-3.5 w-[2px] bg-amber"
               aria-hidden="true"
             />
             lane A / leads &amp; systems
@@ -113,7 +126,7 @@ export default function Experience() {
         <div>
           <div className="mb-8 flex items-center gap-2 font-mono text-[10px] uppercase tracking-widest text-muted">
             <span
-              className="inline-block h-2 w-2 rounded-full bg-violet"
+              className="inline-block h-3.5 w-[2px] bg-violet"
               aria-hidden="true"
             />
             lane B / products &amp; builds

@@ -4,12 +4,14 @@ import React, { createContext, useContext, useState, useEffect, useCallback } fr
 
 export type ShowcaseSlide = {
   id: string;
+  slug: string;
   category: string;
   title: string;
   highlight: string;
   description: string;
   stack: string[];
-  image?: string;
+  image: string;
+  liveUrl?: string;
   themeColor: {
     r: number;
     g: number;
@@ -21,13 +23,16 @@ export type ShowcaseSlide = {
 
 export const SLIDES: ShowcaseSlide[] = [
   {
-    id: "edtech-rag",
+    id: "edtech-portal",
+    slug: "portal",
     category: "AI / EDTECH SYSTEMS",
-    title: "EdTech Hub — LMS + RAG",
+    title: "EdTech Hub — Portal & Bot",
     highlight: "Live in Production",
     description:
-      "Context-aware AI answers for educators inside the learning platform, turning standard curricula into interactive guided intelligence.",
-    stack: ["Python", "RAG", "LMS", "LLM"],
+      "WhatsApp teacher-training companion with persistent lesson state, Gemini AI Tutor, and a real-time analytics console.",
+    stack: ["Python", "FastAPI", "WhatsApp API", "Gemini"],
+    image: "/projects/portal-admin.png",
+    liveUrl: "https://portal-six-sepia-65.vercel.app/admin",
     themeColor: {
       r: 122,
       g: 92,
@@ -37,13 +42,16 @@ export const SLIDES: ShowcaseSlide[] = [
     },
   },
   {
-    id: "curriculum-modules",
-    category: "INTERACTIVE LEARNING SYSTEMS",
-    title: "Digitized Curriculum Modules",
-    highlight: "60+ Modules Shipped",
+    id: "v808-records",
+    slug: "v808-records",
+    category: "AUDIO & COMMERCE",
+    title: "V808 Records — Studio Vault",
+    highlight: "Live Storefront • Chapa & Stripe",
     description:
-      "Transforms printed curricula into rich interactive digital learning modules that students and educators can actively navigate.",
-    stack: ["Elixir", "Authoring", "LMS"],
+      "Beat licensing storefront, persistent waveform player, Reminisce EP listening room, and 1-on-1 studio booking.",
+    stack: ["React 18", "TypeScript", "Supabase", "Chapa"],
+    image: "/projects/v808-records.png",
+    liveUrl: "https://v808records.vercel.app",
     themeColor: {
       r: 242,
       g: 169,
@@ -53,13 +61,16 @@ export const SLIDES: ShowcaseSlide[] = [
     },
   },
   {
-    id: "telegram-bots",
-    category: "MOBILE AI INFRASTRUCTURE",
-    title: "MoE Telegram AI Bots",
-    highlight: "4,000+ School Leaders",
+    id: "orchid-labs",
+    slug: "orchid-labs",
+    category: "SPATIAL 3D WEB & AI",
+    title: "Orchid Labs — 3D Studio",
+    highlight: "Live Production • Three.js",
     description:
-      "Direct mobile AI guidance putting ministry circulars and intelligent assistance directly onto leaders' smartphones nationwide.",
-    stack: ["Telegram", "Python", "AI", "FastAPI"],
+      "Cognitive engineering flagship featuring a 64-blade WebGL kinetic sculpture, agent sandbox, and Cmd+K navigation.",
+    stack: ["React 19", "Three.js", "Tailwind v4", "TypeScript"],
+    image: "/projects/orchid-labs.png",
+    liveUrl: "https://orchid-labs.vercel.app",
     themeColor: {
       r: 46,
       g: 230,
@@ -70,12 +81,15 @@ export const SLIDES: ShowcaseSlide[] = [
   },
   {
     id: "nard-candles",
-    category: "DIGITAL PRODUCT & COMMERCE",
-    title: "NARD Candles Store",
+    slug: "nard-candles",
+    category: "LUXURY E-COMMERCE",
+    title: "NARD Candles Storefront",
     highlight: "Live Commerce • Chapa",
     description:
-      "A bespoke minimalist storefront delivering an elegant sensory shopping journey with seamless integrated local checkout.",
-    stack: ["React", "Tailwind", "Chapa"],
+      "Fullstack luxury candle storefront pairing a React SPA with a Laravel Sanctum API and verified Chapa payments.",
+    stack: ["React", "Laravel", "Sanctum", "Chapa"],
+    image: "/projects/nard-candles.png",
+    liveUrl: "https://nard-candles.vercel.app",
     themeColor: {
       r: 224,
       g: 122,

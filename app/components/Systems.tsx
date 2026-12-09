@@ -1,5 +1,7 @@
+import Link from "next/link";
 import { projects, type Project } from "../data";
 import Section from "./Section";
+import ProjectCard from "./ProjectCard";
 
 const groupMeta: Record<
   Project["category"],
@@ -11,98 +13,54 @@ const groupMeta: Record<
     accent: "violet",
   },
   product: {
-    title: "Product & mobile builds",
-    note: "Things people use daily",
+    title: "Product, studio & commerce",
+    note: "Live storefronts & platforms",
     accent: "amber",
   },
   freelance: {
-    title: "Freelance",
-    note: "Client sites, on time",
+    title: "Client & applied builds",
+    note: "Shipped production work",
     accent: "amber",
   },
 };
 
 const order: Project["category"][] = ["edtech", "product", "freelance"];
-const dot = {
+
+const bar = {
   amber: "bg-amber",
   violet: "bg-violet",
 };
-const dotHover = {
-  amber: "group-hover:bg-amber",
-  violet: "group-hover:bg-violet",
-};
-const textAccent = {
-  amber: "text-amber",
-  violet: "text-violet",
-};
-
-function Module({ project }: { project: Project }) {
-  const meta = groupMeta[project.category];
-  const href = project.url ?? "#";
-  const Tag = project.url ? "a" : "div";
-
-  return (
-    <Tag
-      {...(project.url
-        ? { href, target: "_blank", rel: "noopener noreferrer" }
-        : {})}
-      className="group block border border-line bg-surface p-5 transition-colors hover:border-amber/50"
-    >
-      <div className="mb-3 flex items-center justify-between gap-3">
-        <h3 className="font-display text-lg font-semibold text-text">
-          {project.name}
-        </h3>
-        <span
-          className={`h-2 w-2 shrink-0 rounded-full bg-line transition-colors ${dotHover[meta.accent]}`}
-          aria-hidden="true"
-        />
-      </div>
-
-      <p className="mb-5 text-sm leading-relaxed text-muted">{project.what}</p>
-
-      <div className="flex items-center justify-between gap-3">
-        {project.outcome ? (
-          <span
-            className={`font-mono text-xs ${textAccent[meta.accent]}`}
-          >
-            {project.outcome}
-          </span>
-        ) : (
-          <span className="font-mono text-xs text-muted">in production</span>
-        )}
-        {project.url && (
-          <span className="font-mono text-xs text-muted opacity-0 transition-opacity group-hover:opacity-100">
-            open ↗
-          </span>
-        )}
-      </div>
-
-      <ul className="mt-4 flex flex-wrap gap-2 border-t border-line pt-4">
-        {project.stack.map((tech) => (
-          <li
-            key={tech}
-            className="font-mono text-[10px] text-muted"
-          >
-            {tech}
-          </li>
-        ))}
-      </ul>
-    </Tag>
-  );
-}
 
 export default function Systems() {
+  const liveCount = projects.filter((p) => Boolean(p.liveUrl)).length;
+
   return (
     <Section id="systems" label="Systems built">
       <div className="grid gap-10 lg:grid-cols-12">
-        <div className="lg:col-span-3">
+        <div className="lg:col-span-3 space-y-5">
           <p className="text-sm leading-relaxed text-muted">
-            Proof of work, not a hobby shelf. Systems people actually use, and
-            the numbers that came out of them.
+            Proof of work, not a hobby shelf. Hover any build to preview the
+            live interface, or open its dossier for README architecture and
+            production links.
           </p>
-          <p className="mt-4 font-mono text-xs text-muted">
-            {projects.length} modules / grouped by signal path
-          </p>
+
+          <div className="space-y-2 border-t border-line pt-4 font-mono text-xs text-muted">
+            <p className="flex items-center gap-2">
+              <span className="h-3 w-[2px] bg-amber" aria-hidden="true" />
+              <span>{projects.length} shipped systems</span>
+            </p>
+            <p className="flex items-center gap-2 text-amber">
+              <span className="h-3 w-[2px] bg-amber" aria-hidden="true" />
+              <span>{liveCount} live on Vercel</span>
+            </p>
+          </div>
+
+          <Link
+            href="/systems"
+            className="inline-flex items-center gap-2 border border-line bg-surface px-4 py-2 font-mono text-xs text-text transition-colors hover:border-amber hover:text-amber"
+          >
+            All systems &amp; live filter →
+          </Link>
         </div>
 
         <div className="lg:col-span-9">
@@ -110,10 +68,11 @@ export default function Systems() {
             const meta = groupMeta[cat];
             const list = projects.filter((p) => p.category === cat);
             return (
-              <div key={cat} className="mb-12 last:mb-0">
-                <div className="mb-4 flex items-center gap-2">
+              <div key={cat} className="mb-14 last:mb-0">
+                <div className="mb-5 flex items-center gap-2.5">
+                  {/* Sharp "|" marker (no circle dot) */}
                   <span
-                    className={`h-2 w-2 rounded-full ${dot[meta.accent]}`}
+                    className={`h-4 w-[2px] ${bar[meta.accent]}`}
                     aria-hidden="true"
                   />
                   <h4 className="font-medium text-text">{meta.title}</h4>
@@ -121,9 +80,9 @@ export default function Systems() {
                     / {meta.note}
                   </span>
                 </div>
-                <div className="grid gap-4 sm:grid-cols-2">
+                <div className="grid gap-5 sm:grid-cols-2">
                   {list.map((p) => (
-                    <Module key={p.name} project={p} />
+                    <ProjectCard key={p.slug} project={p} accent={meta.accent} />
                   ))}
                 </div>
               </div>

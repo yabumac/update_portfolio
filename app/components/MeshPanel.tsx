@@ -297,7 +297,7 @@ export default function MeshPanel() {
           <span>SURF / MESH-01</span>
           <span className="flex items-center gap-1.5">
             <span
-              className="inline-block h-1.5 w-1.5 rounded-full bg-amber shadow-[0_0_6px_var(--amber)]"
+              className="inline-block h-3 w-[2px] bg-amber shadow-[0_0_6px_var(--amber)]"
               aria-hidden="true"
             />
             ONLINE

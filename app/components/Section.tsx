@@ -19,11 +19,9 @@ export default function Section({ id, label, children }: SectionProps) {
 
     const observer = new IntersectionObserver(
       ([entry]) => {
-        // Toggle or set revealed based on visibility in viewport
         if (entry.isIntersecting) {
           setRevealed(true);
         } else if (entry.boundingClientRect.top > window.innerHeight) {
-          // If scrolled back above it, reset so it can reveal again on next scroll
           setRevealed(false);
         }
       },
@@ -43,7 +41,7 @@ export default function Section({ id, label, children }: SectionProps) {
       id={id}
       className="relative border-b border-line transition-colors duration-300"
     >
-      {/* Dynamic scrolling waypoint track and traveling gold progress dot */}
+      {/* Dynamic scrolling waypoint track and traveling "|" progress bar */}
       <SectionDivider sectionRef={sectionRef} />
 
       <div
@@ -53,9 +51,9 @@ export default function Section({ id, label, children }: SectionProps) {
             : "opacity-15 translate-y-8 blur-[2px]"
         }`}
       >
-        <div className="mb-12 flex items-baseline gap-3">
+        <div className="mb-12 flex items-center gap-3">
           <span
-            className="inline-block h-1.5 w-1.5 rounded-full bg-amber shadow-[0_0_6px_var(--amber)]"
+            className="inline-block h-5 w-[2.5px] bg-amber shadow-[0_0_6px_var(--amber)]"
             aria-hidden="true"
           />
           <h2 className="font-display text-2xl font-semibold tracking-tight text-text sm:text-3xl">
