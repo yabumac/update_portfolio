@@ -152,6 +152,32 @@ body {
   animation: cod-chromatic 0.28s cubic-bezier(0.25, 0.46, 0.45, 0.94) both;
 }
 
+/* Gentle slow-motion breathing for navbar waveform bars */
+@keyframes nav-wave-breathe {
+  0%,
+  100% {
+    transform: scaleY(0.35);
+    opacity: 0.55;
+  }
+  50% {
+    transform: scaleY(1);
+    opacity: 0.92;
+  }
+}
+
+.nav-wave-bar {
+  transform-origin: bottom;
+  animation-name: nav-wave-breathe;
+  animation-timing-function: ease-in-out;
+  animation-iteration-count: infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .nav-wave-bar {
+    animation: none;
+  }
+}
+
 /* Scroll reveal helper classes */
 .reveal-init {
   opacity: 0.08;
